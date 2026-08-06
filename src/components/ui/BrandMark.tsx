@@ -9,15 +9,16 @@ interface BrandMarkProps {
 /**
  * The brand mark: a hairline ring with the accent dot at its centre.
  *
- * Extracted verbatim from the navbar so the navbar and the loader render the
- * same element rather than two copies that can drift apart. Geometry is
- * unchanged — the dot is a quarter of the outer diameter and the ring stays a
- * 1px hairline at every size, which is what keeps it feeling drawn rather
- * than scaled.
+ * Geometry is fixed to the outer diameter: the dot is always a quarter of it
+ * and the ring stays a 1px hairline at every size, which is what keeps the
+ * mark feeling drawn rather than scaled.
+ *
+ * Currently rendered only by the navbar. It stays a component rather than
+ * inline markup because it is the brand mark — anything that shows it should
+ * show this, not a copy.
  *
  * The `group-hover` rules only fire inside a `.group` ancestor, so the navbar
- * keeps its hover behaviour and the loader — which has no such ancestor —
- * simply does not.
+ * gets its hover behaviour and any other placement simply does not.
  */
 export function BrandMark({ size = 32, className }: BrandMarkProps) {
   return (

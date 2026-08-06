@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { site } from '@/data/site'
 import { greetings } from '@/data/greetings'
-import { BrandMark } from '@/components/ui/BrandMark'
 import { EASE_OUT_SOFT, transitions } from '@/lib/motion'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { useSmoothScroll } from '@/context/ScrollProvider'
@@ -15,16 +14,19 @@ const GREETING_MS = 820
 /**
  * Floor on the intro, expressed in greetings rather than milliseconds.
  *
- * This is the one number worth understanding. The overlay is opaque, so every
- * millisecond it is up is added directly to Largest Contentful Paint — the
- * hero paragraph underneath cannot be the largest painted element until the
- * loader has gone. Four greetings is 3.3s, which lands inside the intended
- * three-to-five-second window and costs roughly 2.4s of LCP.
+ * This is the one number worth understanding. Four greetings is a 3.3s floor,
+ * about 4.4s end to end once the progress run-in and the exit are counted —
+ * inside the intended three-to-five-second window.
  *
  * Assets are ready in a few hundred milliseconds on a warm connection, so on
- * most visits it is this floor — not the loading — that decides how long
- * someone waits. Drop it to 2 to halve that; the sequence still reads as
- * deliberate rather than as a flash.
+ * most visits it is this floor, not the loading, that decides how long someone
+ * waits. Note that Largest Contentful Paint does *not* move with it: Chrome
+ * measures the hero paragraph painting underneath this overlay and does not
+ * detect the occlusion, so the metric stays flattering while the real wait
+ * grows. Judge this number by how long the intro feels, not by Lighthouse.
+ *
+ * Drop it to 2 to halve the wait; the sequence still reads as deliberate
+ * rather than as a flash.
  */
 const MIN_GREETINGS = 4
 const MIN_DURATION_MS = GREETING_MS * MIN_GREETINGS
@@ -49,9 +51,8 @@ function alreadyLoadedThisSession(): boolean {
  * and screen readers never see the overlay at all (`aria-hidden`, and the
  * scroll lock lifts the moment it leaves).
  *
- * The brand mark is the centrepiece. Greetings cycle beneath it and never
- * cross it; the wordmark, counter and progress rule stay exactly where they
- * were at the foot of the screen.
+ * A multilingual greeting is the centrepiece. The wordmark, counter and
+ * progress rule stay exactly where they were at the foot of the screen.
  */
 export function Loader() {
   const prefersReducedMotion = usePrefersReducedMotion()
@@ -157,19 +158,23 @@ export function Loader() {
         >
           <Backdrop greetingIndex={greetingIndex} reduced={prefersReducedMotion} />
 
-          {/* Centrepiece: the mark, with the greeting beneath it. */}
-          <div className="relative flex flex-1 flex-col items-center justify-center gap-10 px-6">
-            <LogoStage reduced={prefersReducedMotion} />
+          {/* The greeting is the centrepiece. */}
+          <div className="relative flex flex-1 items-center justify-center px-6">
+            <CentreGlow reduced={prefersReducedMotion} />
 
             {/* Fixed height, so a greeting three times the width of another
-                never nudges the mark above it. */}
-            <div className="relative flex h-14 w-full items-center justify-center">
+                never shifts anything around it. */}
+            <div className="relative flex h-28 w-full items-center justify-center md:h-32">
               <AnimatePresence initial={false}>
                 <motion.span
                   key={greetingIndex}
                   lang={greeting.lang}
                   dir="auto"
-                  className="absolute text-center text-title font-light tracking-[0.06em] text-text/70"
+                  // Tracking is expanded relative to the display scale's usual
+                  // -0.032em, but far less than the 0.06em that suited this at
+                  // title size — letterspacing that reads as considered on
+                  // small type reads as loose once the glyphs are 60px tall.
+                  className="absolute max-w-full text-center text-display font-light tracking-[0.03em] text-text/75"
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
@@ -226,57 +231,29 @@ export function Loader() {
 }
 
 /**
- * The mark, breathing.
+ * A single soft bloom behind the greeting.
  *
- * Two concentric halos sit behind it and expand outward on a long loop. Both
- * are `scale`/`opacity` only, so the whole stage stays on the compositor.
+ * Without the mark the centre of the screen would be an empty field, and the
+ * greeting needs something to sit on. One radial gradient, breathing slowly —
+ * the halo rings that used to frame the mark are gone with it, since rings
+ * expanding around nothing read as a missing element rather than as an effect.
  */
-function LogoStage({ reduced }: { reduced: boolean }) {
+function CentreGlow({ reduced }: { reduced: boolean }) {
   return (
-    <motion.div
-      className="relative grid place-items-center"
-      initial={{ opacity: 0, scale: reduced ? 1 : 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      // Gently scales down as the loader leaves, per the exit sequence.
-      exit={{ opacity: 0, scale: reduced ? 1 : 0.94 }}
-      transition={{ duration: 0.7, ease: EASE_OUT_SOFT }}
-    >
-      {!reduced && (
-        <>
-          <motion.span
-            aria-hidden="true"
-            className="absolute size-24 rounded-full border border-accent/25"
-            animate={{ scale: [1, 1.9], opacity: [0.5, 0] }}
-            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeOut' }}
-          />
-          <motion.span
-            aria-hidden="true"
-            className="absolute size-24 rounded-full border border-accent/20"
-            animate={{ scale: [1, 1.9], opacity: [0.4, 0] }}
-            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeOut', delay: 1.7 }}
-          />
-        </>
-      )}
-
-      {/* Soft glow behind the mark. */}
-      <motion.span
-        aria-hidden="true"
-        className="absolute size-40 rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, var(--accent-soft) 0%, transparent 65%)',
-        }}
-        animate={reduced ? undefined : { opacity: [0.55, 0.9, 0.55] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      <motion.div
-        animate={reduced ? undefined : { scale: [1, 1.035, 1] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-      >
-        <BrandMark size={88} />
-      </motion.div>
-    </motion.div>
+    <motion.span
+      aria-hidden="true"
+      className="pointer-events-none absolute size-[32rem] max-w-full rounded-full"
+      style={{
+        background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 62%)',
+      }}
+      initial={{ opacity: 0 }}
+      animate={reduced ? { opacity: 0.7 } : { opacity: [0.5, 0.85, 0.5] }}
+      transition={
+        reduced
+          ? { duration: 0.4 }
+          : { duration: 5.2, repeat: Infinity, ease: 'easeInOut' }
+      }
+    />
   )
 }
 
