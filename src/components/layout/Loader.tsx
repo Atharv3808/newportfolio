@@ -8,15 +8,24 @@ import { useSmoothScroll } from '@/context/ScrollProvider'
 
 const SESSION_KEY = 'portfolio.loaded'
 
-/** How long each greeting holds before the next one begins. */
-const GREETING_MS = 820
+/**
+ * Cycle length per greeting.
+ *
+ * Not the same as how long one is readable. The entrance is delayed behind the
+ * previous exit and eases in, so a greeting only reaches full opacity about
+ * 340ms into its slot — at the old 820ms cycle that left 484ms of actual dwell,
+ * measurably quicker than it read on paper. 1100ms puts dwell at roughly 760ms,
+ * inside the 600-800ms the sequence was designed around.
+ */
+const GREETING_MS = 1_100
 
 /**
  * Floor on the intro, expressed in greetings rather than milliseconds.
  *
- * This is the one number worth understanding. Four greetings is a 3.3s floor,
- * about 4.4s end to end once the progress run-in and the exit are counted —
- * inside the intended three-to-five-second window.
+ * This is the one number worth understanding. Four greetings is a 4.4s floor,
+ * about 5.4s end to end once the progress run-in and the exit are counted.
+ * Drop it to 3 to bring the whole intro back under 4.5s at the cost of one
+ * fewer language; pace and count trade against total duration.
  *
  * Assets are ready in a few hundred milliseconds on a warm connection, so on
  * most visits it is this floor, not the loading, that decides how long someone
