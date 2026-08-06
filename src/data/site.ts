@@ -24,10 +24,14 @@ export const site = {
     'AI Engineer building production-ready GenAI and AI agent applications — not demos. I take products from idea to architecture to production.',
 } as const
 
+/**
+ * Order matters: it must match the order the sections appear in on the page,
+ * or the active-link indicator jumps backwards as the visitor scrolls.
+ */
 export const navLinks: readonly NavLink[] = [
   { label: 'About', target: 'about' },
-  { label: 'Projects', target: 'projects' },
   { label: 'Experience', target: 'experience' },
+  { label: 'Projects', target: 'projects' },
   { label: 'Skills', target: 'skills' },
   { label: 'Contact', target: 'contact' },
 ]

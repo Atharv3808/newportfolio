@@ -11,16 +11,23 @@ import Lenis from 'lenis'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 
 interface ScrollContextValue {
-  /** Smoothly scrolls to an element id (without `#`) or a pixel offset. */
-  scrollTo: (target: string | number, offset?: number) => void
+  /** Smoothly scrolls to a section id (without `#`) or to a pixel position. */
+  scrollTo: (target: string | number) => void
   /** Freezes scrolling — used while the loader and mobile menu are open. */
   setLocked: (locked: boolean) => void
 }
 
 const ScrollContext = createContext<ScrollContextValue | null>(null)
 
-/** Height of the sticky navbar; anchored sections stop just below it. */
-const NAV_OFFSET = -88
+/**
+ * Clearance below the sticky navbar is owned entirely by `scroll-mt-24` on
+ * each `<Section>`, not by an offset here.
+ *
+ * Both Lenis and `scrollIntoView` honour `scroll-margin-top`, so adding a
+ * JavaScript offset on top of it applies the gap twice — which is what made
+ * every nav link overshoot by 184px and land in the previous section.
+ * One mechanism, in CSS, where native hash navigation also picks it up.
+ */
 
 export function ScrollProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
@@ -57,14 +64,11 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
     }
   }, [prefersReducedMotion])
 
-  const scrollTo = useCallback((target: string | number, offset = NAV_OFFSET) => {
+  const scrollTo = useCallback((target: string | number) => {
     const lenis = lenisRef.current
 
     if (lenis) {
-      lenis.scrollTo(typeof target === 'string' ? `#${target}` : target, {
-        offset,
-        duration: 1.2,
-      })
+      lenis.scrollTo(typeof target === 'string' ? `#${target}` : target, { duration: 1.2 })
       return
     }
 
@@ -73,10 +77,12 @@ export function ScrollProvider({ children }: { children: ReactNode }) {
       window.scrollTo({ top: target, behavior: 'auto' })
       return
     }
-    const element = document.getElementById(target)
-    if (!element) return
-    const top = element.getBoundingClientRect().top + window.scrollY + offset
-    window.scrollTo({ top, behavior: 'auto' })
+
+    // `scrollIntoView` rather than arithmetic on `getBoundingClientRect`,
+    // because it honours the same `scroll-margin-top` Lenis uses. Computing
+    // the position by hand here would reintroduce the double-offset in the
+    // one code path that is hardest to notice it in.
+    document.getElementById(target)?.scrollIntoView({ behavior: 'auto', block: 'start' })
   }, [])
 
   const setLocked = useCallback((locked: boolean) => {

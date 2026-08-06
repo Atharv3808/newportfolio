@@ -62,17 +62,28 @@ export function Navbar() {
   const goToSection = useCallback(
     (target: string) => {
       play('click')
-      closeMenu()
+      setMenuOpen(false)
+
+      // Lift the scroll lock *synchronously* rather than leaving it to the
+      // effect that watches `menuOpen`. State updates are async, so on the
+      // mobile menu the lock would still be on when `scrollTo` ran — Lenis is
+      // stopped at that point and silently discards the request, which is why
+      // tapping a menu item did nothing at all.
+      setLocked(false)
+
       if (isHome) {
         scrollTo(target)
-      } else {
-        // Coming from a case study: land on the home route, then anchor once
-        // the section exists in the DOM.
-        void navigate('/')
-        requestAnimationFrame(() => scrollTo(target))
+        return
       }
+
+      // Coming from a case study. Navigating and scrolling in the same tick
+      // cannot work: the section is not mounted yet, and ScrollRestoration
+      // resets to the top on a pathname change. Handing the target over as a
+      // hash lets ScrollRestoration own it — it skips its reset when a hash is
+      // present and scrolls there once the route has laid out.
+      void navigate(`/#${target}`)
     },
-    [closeMenu, isHome, navigate, play, scrollTo],
+    [isHome, navigate, play, scrollTo, setLocked],
   )
 
   return (
@@ -112,7 +123,7 @@ export function Navbar() {
             onClick={() => {
               play('click')
               closeMenu()
-              if (isHome) scrollTo(0, 0)
+              if (isHome) scrollTo(0)
               else void navigate('/')
             }}
             className="group flex items-center gap-3 rounded-full text-left"

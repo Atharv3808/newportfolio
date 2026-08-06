@@ -61,7 +61,7 @@ export function Footer() {
               type="button"
               onClick={() => {
                 play('click')
-                scrollTo(0, 0)
+                scrollTo(0)
               }}
               aria-label="Back to top"
               title="Back to top"
