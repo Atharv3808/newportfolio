@@ -163,34 +163,52 @@ export function Loader() {
             <CentreGlow reduced={prefersReducedMotion} />
 
             {/* Fixed height, so a greeting three times the width of another
-                never shifts anything around it. */}
-            <div className="relative flex h-28 w-full items-center justify-center md:h-32">
+                never shifts anything around it — and tall enough that the
+                longest one can wrap to two lines on a narrow phone. */}
+            <div className="relative flex h-36 w-full items-center justify-center md:h-48">
               <AnimatePresence initial={false}>
                 <motion.span
                   key={greetingIndex}
                   lang={greeting.lang}
                   dir="auto"
-                  // Tracking is expanded relative to the display scale's usual
-                  // -0.032em, but far less than the 0.06em that suited this at
-                  // title size — letterspacing that reads as considered on
-                  // small type reads as loose once the glyphs are 60px tall.
-                  className="absolute max-w-full text-center text-display font-light tracking-[0.03em] text-text/75"
+                  // `font-greeting` asks the machine for Apple's SF Pro and
+                  // falls back to the platform system face; size and tracking
+                  // come from the dedicated `--text-greeting` token.
+                  className="absolute max-w-full text-center font-greeting text-greeting font-light text-text/80"
                   initial={
                     prefersReducedMotion
                       ? { opacity: 0 }
-                      : { opacity: 0, y: 10, filter: 'blur(8px)' }
+                      : { opacity: 0, y: 34, filter: 'blur(12px)' }
                   }
                   animate={
                     prefersReducedMotion
                       ? { opacity: 1 }
                       : { opacity: 1, y: 0, filter: 'blur(0px)' }
                   }
+                  // The exit carries its own timing so it starts immediately,
+                  // while the entrance below waits. Both greetings occupy the
+                  // same spot, and at 94px two superimposed words are
+                  // unreadable — what read as a soft dissolve at 22px reads as
+                  // a collision here.
                   exit={
                     prefersReducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, y: -12, filter: 'blur(6px)' }
+                      ? { opacity: 0, transition: { duration: 0.22 } }
+                      : {
+                          opacity: 0,
+                          y: -38,
+                          filter: 'blur(10px)',
+                          transition: { duration: 0.3, ease: EASE_OUT_SOFT },
+                        }
                   }
-                  transition={{ duration: 0.32, ease: EASE_OUT_SOFT }}
+                  // Delayed so the outgoing greeting is most of the way gone
+                  // before this one is legible. Keeps the slight overlap the
+                  // sequence wants without ever showing two readable words at
+                  // once; the larger travel separates them while it happens.
+                  transition={{
+                    duration: 0.42,
+                    ease: EASE_OUT_SOFT,
+                    delay: prefersReducedMotion ? 0 : 0.2,
+                  }}
                 >
                   {greeting.text}
                 </motion.span>

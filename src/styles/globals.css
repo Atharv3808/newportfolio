@@ -109,6 +109,22 @@
   --font-display: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Geist Mono', 'Menlo', monospace;
 
+  /* The loader greeting, and only the loader greeting.
+   *
+   * Asks for Apple's SF Pro from the machine rather than shipping it: Apple's
+   * license does not permit redistributing SF as a webfont, so the only legal
+   * way to use it on the web is to reference a copy the visitor already has.
+   * That means genuine SF Pro on macOS and iOS, and the platform's own system
+   * face everywhere else — Segoe UI Variable on Windows, Roboto on Android.
+   * Nothing is downloaded either way.
+   *
+   * `-apple-system` first for Safari, `BlinkMacSystemFont` for Chromium on
+   * macOS; the named SF families catch designer machines with it installed. */
+  --font-greeting:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Segoe UI Variable Display', 'Segoe UI', system-ui, 'Helvetica Neue',
+    Arial, sans-serif;
+
   /* Editorial scale. Display sizes are fluid so headlines stay
    * proportional from 360px to 2560px without breakpoint stepping. */
   --text-eyebrow: 0.75rem;
@@ -143,6 +159,14 @@
   --text-display-xl: clamp(2.625rem, 1.85rem + 3.3vw, 4.75rem);
   --text-display-xl--line-height: 1.02;
   --text-display-xl--letter-spacing: -0.038em;
+
+  /* Larger than anything on the page, because during the intro it is the only
+   * thing on the screen. Tracking stays slightly positive — expanded against
+   * the -0.038em the display scale uses, but nowhere near the 0.06em that
+   * suited this text when it was a third of the size. */
+  --text-greeting: clamp(2.75rem, 1.9rem + 4.4vw, 6rem);
+  --text-greeting--line-height: 1.05;
+  --text-greeting--letter-spacing: 0.015em;
 
   /* Radius — 18–28px band, per the design system. ---------------------- */
   --radius-sm: 0.5rem;
