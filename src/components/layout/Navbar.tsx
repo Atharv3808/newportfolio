@@ -11,6 +11,7 @@ import { useSound } from '@/context/SoundProvider'
 import { usePrefersReducedTransparency } from '@/hooks/useMediaQuery'
 import { SoundToggle, ThemeToggle } from '@/components/ui/IconToggle'
 import { Button } from '@/components/ui/Button'
+import { BrandMark } from '@/components/ui/BrandMark'
 
 const SECTION_IDS = navLinks.map((link) => link.target)
 
@@ -129,13 +130,7 @@ export function Navbar() {
             className="group flex items-center gap-3 rounded-full text-left"
             aria-label={`${site.name} — back to top`}
           >
-            <span
-              aria-hidden="true"
-              className="relative grid size-8 shrink-0 place-items-center"
-            >
-              <span className="absolute inset-0 rounded-full border border-hairline-strong transition-colors duration-300 group-hover:border-accent" />
-              <span className="size-2 rounded-full bg-accent transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-125" />
-            </span>
+            <BrandMark size={32} />
             <span className="hidden text-sm font-medium tracking-tight text-text sm:block">
               {site.name}
             </span>
