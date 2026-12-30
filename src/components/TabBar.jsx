@@ -12,18 +12,25 @@ export default function TabBar({ view, go }) {
   return (
     <div className="tabbar">
       <div className="row">
-        <button className="brand" onClick={() => go('home')} aria-label="Back to index">
-          ATHARV_SHINDE &gt;_
-        </button>
-        {TABS.map(([id, cls, label]) => (
-          <button
-            key={id}
-            className={`${cls} ${activeTab === id ? 'active' : ''}`}
-            onClick={() => go(id)}
-          >
-            {label}
+        <div className="tabbar-nav-lead">
+          <button className="brand" onClick={() => go('home')} aria-label="Back to home">
+            ATHARV_SHINDE &gt;_
           </button>
-        ))}
+          <button className="home-btn" onClick={() => go('home')} aria-label="Back to home">
+            ← HOME
+          </button>
+        </div>
+        <div className="tabbar-tabs">
+          {TABS.map(([id, cls, label]) => (
+            <button
+              key={id}
+              className={`${cls} ${activeTab === id ? 'active' : ''}`}
+              onClick={() => go(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

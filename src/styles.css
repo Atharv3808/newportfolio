@@ -6,8 +6,8 @@
   --disp:"Archivo",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--paper);color:var(--ink);font-family:var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+html{scroll-behavior:smooth;overflow-x:hidden;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;min-height:36px}
 a{color:inherit}
@@ -100,9 +100,9 @@ body.intro-in .f1-drive{animation-delay:.55s}
 /* ---------- home index ---------- */
 .topstrip{display:flex;align-items:center;gap:22px;padding:22px 4vw 18px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
 .topstrip .name{font-family:var(--disp);font-size:clamp(24px,3.2vw,36px);font-weight:900;letter-spacing:-.01em;text-transform:uppercase;line-height:1}
-.topstrip .role{background:var(--ink);color:var(--lime);border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1.4;min-height:20px;box-shadow:4px 4px 0 var(--violet)}
-.topstrip .role::before{content:">_ ";opacity:.65}
-.cursor{display:inline-block;width:8px;height:14px;background:var(--lime);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.topstrip .role{display:inline-flex;align-items:center;background:var(--ink);color:var(--lime);border-radius:8px;padding:9px 14px;font-size:12.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1.4;height:36px;white-space:nowrap;overflow:hidden;box-shadow:4px 4px 0 var(--violet)}
+.topstrip .role::before{content:">_ ";opacity:.65;white-space:pre;flex:0 0 auto}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--lime);flex:0 0 auto;margin-left:3px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .topstrip .spacer{flex:1}
 .open-badge{transform:rotate(-2deg)}
@@ -118,8 +118,8 @@ body.intro-in .f1-drive{animation-delay:.55s}
    is between the flat top (~19% of band height) and the next band's tab top
    (36px above this band's bottom) — every title, sub-label, sticker, the
    photo and the car are sized/positioned to live inside that strip. */
-.band{position:relative;display:block;width:100%;text-align:left;height:clamp(196px,26vh,236px);margin-top:-46px;pointer-events:none;color:var(--ink);
-  --photo-w:clamp(72px,min(8vw,11vh),96px);--car-w:clamp(92px,min(8.5vw,13vh),120px)}
+.band{position:relative;display:block;width:100%;text-align:left;height:clamp(196px,26vh,236px);height:clamp(196px,26svh,236px);margin-top:-46px;pointer-events:none;color:var(--ink);
+  --photo-w:clamp(72px,min(8vw,11svh),96px);--car-w:clamp(92px,min(8.5vw,13svh),120px)}
 .band:first-child{margin-top:0}
 .band.b-work{color:#fff}
 .band svg.shape{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:filter .3s ease}
@@ -169,8 +169,12 @@ body.intro-in .f1-drive{animation-delay:.55s}
 
 /* ---------- inner pages ---------- */
 .tabbar{position:sticky;top:0;z-index:60;background:var(--paper);padding:14px 4vw 0;border-bottom:2px solid var(--ink)}
-.tabbar .row{display:flex;align-items:flex-end;gap:6px}
-.tabbar .brand{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:14px;padding:0 14px 12px 0;white-space:nowrap}
+.tabbar .row{display:flex;align-items:flex-end;gap:10px}
+.tabbar-nav-lead{display:flex;align-items:center;gap:12px;padding-bottom:8px;flex:0 0 auto}
+.tabbar-tabs{display:flex;align-items:flex-end;gap:6px;flex:1;min-width:0}
+.tabbar .brand{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:14px;padding:0 4px 0 0;white-space:nowrap}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:background .2s ease}
+.home-btn:hover,.home-btn:focus-visible{background:var(--highlight)}
 .tab{flex:1;border:2px solid var(--ink);border-bottom:none;border-radius:9px 9px 0 0;padding:12px 8px 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-align:center;transition:padding .25s ease;min-height:44px}
 .tab::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;margin-right:8px;vertical-align:1px}
 .tab:hover{padding-bottom:16px}
@@ -524,7 +528,12 @@ body.intro-in .f1-drive{animation-delay:.55s}
   .receipt{justify-self:start}
   .job,.proj-sec{grid-template-columns:1fr;gap:14px}
   .toolkit{grid-template-columns:1fr}
+  .tabbar{padding:10px 4vw 0}
+  .tabbar .row{flex-direction:column;align-items:stretch;gap:8px}
+  .tabbar-nav-lead{padding-bottom:0;justify-content:flex-start}
   .tabbar .brand{display:none}
+  .home-btn{font-size:11.5px;padding:0 14px;min-height:44px}
+  .tabbar-tabs{gap:5px;width:100%}
   .tab{font-size:10.5px;letter-spacing:.05em;padding:11px 2px 9px}
   .tab::before{margin-right:5px}
   .band{height:168px;margin-top:-36px}
@@ -543,12 +552,18 @@ body.intro-in .f1-drive{animation-delay:.55s}
   .photo-deco{right:4vw;top:44px}
   .band .photo-deco .band-photo{display:block;width:48px}
   .f1-deco{right:calc(4vw + 56px);top:81px;width:60px}
+  .f1-drive{animation:none;opacity:1;transform:none}
+  .f1-bob{animation:none}
+  .f1-speed line{animation:none;opacity:.65}
   .hero-note .log-note{display:none}
   .page-head .head-sticker{position:static;display:inline-block;margin-top:18px}
   .proj-visual{aspect-ratio:4/3}
   .open-badge{display:none}
   .art .tag{display:none}
-  .topstrip .role{font-size:11px}
+  .topstrip{gap:14px}
+  .topstrip .name{flex:0 0 100%}
+  .topstrip .role{font-size:11px;height:34px;min-width:min(248px,100%);max-width:100%}
+  .topstrip .spacer{display:none}
   .receipt-head{font-size:12.5px}
   .loader-role{font-size:11px;letter-spacing:.26em;margin-top:20px}
 }
