@@ -8,7 +8,7 @@ export default function Experience({ active }) {
           <p className="meta">EXP.02 / Career so far</p>
           <h2>Experience</h2>
           <span className="sticker st-violet head-sticker">Production &gt; prototypes</span>
-          <p className="intro">Shipping <span className="hl">production AI systems</span> — backend automation, speech-to-text and NLP calling solutions, and an AI Telegram bot, built with Python and Django.</p>
+          <p className="intro">Shipping <span className="hl">production AI systems</span> — backend automation, speech-to-text and NLP calling solutions, and AI SaaS solution platforms, built with Python and Django.</p>
         </div>
     
         <div className="stats reveal" aria-label="Career highlights">
@@ -39,7 +39,15 @@ export default function Experience({ active }) {
                 <div>
                   <h3>{job.role}</h3>
                   <p className="org">{job.org}</p>
-                  <p>{job.summary}</p>
+                  {job.bullets ? (
+                    <ul className="job-bullets">
+                      {job.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{job.summary}</p>
+                  )}
                   <div className="tech">
                     {job.tech.map((t) => (
                       <span className="chip" key={t}>{t}</span>

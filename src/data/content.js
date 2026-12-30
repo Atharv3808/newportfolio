@@ -30,11 +30,14 @@ export const EXPERIENCE = [
     current: false,
   },
   {
-    when: 'Jan 2025 — Present',
+    when: 'Jan 2025 – Present',
     role: 'AI Developer (Freelancing)',
     org: 'Next Innovations Pvt. Ltd.',
-    summary:
-      'Developed an AI-powered Telegram bot for text-to-video generation using Python, Flask APIs, OpenCV and deep learning. Integrated AI models through backend APIs and deployed cloud-based services for real-time performance, with database-driven logic, prompt engineering workflows and bot interaction design for dynamic user responses.',
+    bullets: [
+      'Building AI SaaS solution platforms — LLM applications, AI agents and automation products taken from idea to production',
+      'Designing scalable backend APIs and cloud deployments for real-time AI services',
+      'Working across Generative AI, RAG, OCR and computer vision to solve real business problems',
+    ],
     tech: ['Python', 'Flask APIs', 'OpenCV', 'Deep Learning', 'Prompt Engineering'],
     current: true,
   },
